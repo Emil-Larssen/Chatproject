@@ -15,6 +15,13 @@ public class ChatClient {
 
              Scanner scanner = new Scanner(System.in);
 
+             //Establish username
+            System.out.println("Please enter your name: ");
+            String username = scanner.nextLine();
+
+            writer.println("LOGIN||"+ username);
+
+            //chatsession
             while (scanner.hasNextLine()) {
                 String message = scanner.nextLine();
 
