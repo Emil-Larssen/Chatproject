@@ -1,6 +1,8 @@
 package client;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.Scanner;
@@ -9,6 +11,7 @@ public class ChatClient {
     public static void main(String[] args) throws IOException {
 
         try (Socket socket = new Socket("localhost", 5000);
+             BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
              PrintWriter writer = new PrintWriter(
                      socket.getOutputStream(), true)) {
              System.out.println("Connected to server");
@@ -21,6 +24,18 @@ public class ChatClient {
 
             writer.println("LOGIN||"+ username);
 
+            String response = reader.readLine();
+
+            //Check login validity
+            if (!"LOGIN_OK".equals(response)) {
+                System.out.println("Login Failed " + response);
+                return;
+            }
+            System.out.println("Login successful");
+
+            Thread listenerthread = new Thread(new ServerListener(reader));
+            listenerthread.start();
+
             //chatsession
             while (scanner.hasNextLine()) {
                 String message = scanner.nextLine();
@@ -28,7 +43,7 @@ public class ChatClient {
                 if (message.equals("/exit")){
                     break;
                 }
-                writer.println(message);
+                writer.println("TEXT||" + message);
             }
         }
     }

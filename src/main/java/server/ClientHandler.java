@@ -16,6 +16,12 @@ public class ClientHandler implements Runnable {
         this.registry = registry;
     }
 
+    private PrintWriter writer;
+
+    public synchronized void sendMessage(String message) {
+        writer.println(message);
+    }
+
     @Override
     public void run() {
         try (socket;
@@ -23,6 +29,8 @@ public class ClientHandler implements Runnable {
                      new InputStreamReader(socket.getInputStream()))) {
 
             String message;
+
+            writer =  new PrintWriter(socket.getOutputStream(), true);
 
             while ((message = reader.readLine()) != null) {
                 String[] fields = message.split("\\|", 3);
@@ -44,22 +52,24 @@ public class ClientHandler implements Runnable {
                 switch (type) {
                     case "LOGIN" -> {
                         if (username != null || payload.isBlank()) {
-                            System.out.println("Invalid login");
+                            sendMessage("LOGIN_ERROR|Invalid login");
                         } else if (registry.register(payload, this)) {
                             username = payload;
+                            sendMessage("LOGIN_OK");
                             System.out.println(username + " logged in");
                         } else {
-                            System.out.println("Username already taken");
+                            sendMessage("LOGIN_ERROR|Username already in use");
                             return;
                         }
+                    }
+                    case "TEXT" -> {
+                        registry.broadcast(username + ": " + payload, this);
                     }
                     default -> {
                         System.out.println("Unknown message received");
                     }
                 }
-
             }
-
         } catch (IOException e) {
             System.out.println("Connection error.");
         } finally {
@@ -67,7 +77,6 @@ public class ClientHandler implements Runnable {
                 registry.unregister(username);
             }
         }
-
         System.out.println("Client disconnected.");
     }
 }

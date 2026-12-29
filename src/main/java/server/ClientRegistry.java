@@ -13,4 +13,12 @@ public class ClientRegistry {
     public void unregister(String username){
         clients.remove(username);
     }
+
+    public void broadcast(String message, ClientHandler sender) {
+        for (ClientHandler client : clients.values()) {
+            if (client != sender) {
+                client.sendMessage(message);
+            }
+        }
+    }
 }
