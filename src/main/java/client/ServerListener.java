@@ -17,7 +17,28 @@ public class ServerListener implements Runnable {
             String message;
 
             while ((message = reader.readLine()) != null) {
-                System.out.println(message);
+
+                String[] fields = message.split("\\|", 5);
+
+                if (fields.length != 5){
+                    System.out.println("Invalid server message");
+                    continue;
+                }
+
+                String timestamp = fields[0];
+                String type = fields[1];
+                String sender = fields[2];
+                String target = fields[3];
+                String payload = fields[4];
+
+                switch (type) {
+                    case "TEXT" -> {
+                        System.out.println(timestamp + "|" + type + "|" + sender + "|" + target + "|" + payload);
+                    }
+                    default -> {
+                        System.out.println("Unknown message type");
+                    }
+                }
             }
 
         } catch (IOException e) {

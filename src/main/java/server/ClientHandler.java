@@ -2,6 +2,8 @@ package server;
 
 import java.net.Socket;
 import java.io.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class ClientHandler implements Runnable {
 
@@ -20,6 +22,13 @@ public class ClientHandler implements Runnable {
 
     public synchronized void sendMessage(String message) {
         writer.println(message);
+    }
+
+    private String formatMessage(String type, String sender, String target, String payload) {
+        String timestamp = LocalDateTime.now().format(
+                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+        );
+        return String.join("|", timestamp, type, sender, target, payload);
     }
 
     @Override
@@ -63,7 +72,7 @@ public class ClientHandler implements Runnable {
                         }
                     }
                     case "TEXT" -> {
-                        registry.broadcast(username + ": " + payload, this);
+                        registry.broadcast(formatMessage("TEXT", username, "lobby", payload),this);
                     }
                     default -> {
                         System.out.println("Unknown message received");
