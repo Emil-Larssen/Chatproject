@@ -21,4 +21,8 @@ public class ClientRegistry {
             }
         }
     }
+
+    public ClientHandler getClient(String username) {
+        return clients.get(username);
+    }
 }

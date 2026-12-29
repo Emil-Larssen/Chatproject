@@ -74,6 +74,17 @@ public class ClientHandler implements Runnable {
                     case "TEXT" -> {
                         registry.broadcast(formatMessage("TEXT", username, "lobby", payload),this);
                     }
+                    case "PRIVATE" -> {
+                        ClientHandler recipient = registry.getClient(target);
+
+                        if (recipient != null) {
+                            recipient.sendMessage(formatMessage("PRIVATE", username, target, payload)
+                            );
+                        } else {
+                            sendMessage(formatMessage("ERROR", "server", username, "Recipient is not online"));
+                        }
+
+                    }
                     default -> {
                         System.out.println("Unknown message received");
                     }
