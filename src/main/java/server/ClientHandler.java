@@ -13,9 +13,19 @@ public class ClientHandler implements Runnable {
 
     private final ClientRegistry registry;
 
+    private volatile String currentRoom = "lobby";
+
     public ClientHandler(Socket socket, ClientRegistry registry) {
         this.socket = socket;
         this.registry = registry;
+    }
+
+    private void setCurrentRoom(String room) {
+        this.currentRoom = room;
+    }
+
+    public String getCurrentRoom() {
+        return currentRoom;
     }
 
     private PrintWriter writer;
@@ -72,7 +82,7 @@ public class ClientHandler implements Runnable {
                         }
                     }
                     case "TEXT" -> {
-                        registry.broadcast(formatMessage("TEXT", username, "lobby", payload),this);
+                        registry.broadcast(formatMessage("TEXT", username, currentRoom, payload),this);
                     }
                     case "PRIVATE" -> {
                         ClientHandler recipient = registry.getClient(target);
@@ -84,6 +94,10 @@ public class ClientHandler implements Runnable {
                             sendMessage(formatMessage("ERROR", "server", username, "Recipient is not online"));
                         }
 
+                    }
+                    case "JOIN" -> {
+                        setCurrentRoom(payload);
+                        sendMessage(formatMessage("JOIN", "Chatroom", username, payload));
                     }
                     default -> {
                         System.out.println("Unknown message received");

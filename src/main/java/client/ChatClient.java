@@ -43,14 +43,23 @@ public class ChatClient {
                 if (message.equals("/exit")){
                     break;
                 }
-                if (message.startsWith("/m ")) {
+                else if (message.startsWith("/m ")) {
                     String[] parts = message.split(" ", 3);
                     if (parts.length != 3 || parts[1].isBlank() || parts[2].isBlank()) {
                         System.out.println("Usage: /m username message");
                         continue;
                     }
                     writer.println("PRIVATE|" + parts[1] + "|" + parts[2]);
-                } else{
+                }
+                else if (message.startsWith("/join ")) {
+                    String[] parts = message.split(" ", 2);
+                    if (parts.length != 2 || parts[1].isBlank()) {
+                        System.out.println("Usage: /join chatroom");
+                        continue;
+                    }
+                    writer.println("JOIN||" + parts[1]);
+                }
+                else{
                     writer.println("TEXT||" + message);
                 }
             }

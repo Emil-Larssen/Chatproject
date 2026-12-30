@@ -32,7 +32,7 @@ public class ServerListener implements Runnable {
                 String payload = fields[4];
 
                 switch (type) {
-                    case "TEXT", "PRIVATE" -> {
+                    case "TEXT", "PRIVATE", "JOIN" -> {
                         System.out.println(timestamp + "|" + type + "|" + sender + "|" + target + "|" + payload);
                     }
                     default -> {

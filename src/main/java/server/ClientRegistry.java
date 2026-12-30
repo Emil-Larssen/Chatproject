@@ -16,12 +16,11 @@ public class ClientRegistry {
 
     public void broadcast(String message, ClientHandler sender) {
         for (ClientHandler client : clients.values()) {
-            if (client != sender) {
+            if (client != sender && client.getCurrentRoom().equals(sender.getCurrentRoom())) {
                 client.sendMessage(message);
             }
         }
     }
-
     public ClientHandler getClient(String username) {
         return clients.get(username);
     }
